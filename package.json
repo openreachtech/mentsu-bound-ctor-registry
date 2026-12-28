@@ -1,6 +1,6 @@
 {
   "name": "@openreachtech/mentsu-bound-ctor-registry",
-  "version": "1.0.4",
+  "version": "1.1.0",
   "description": "BoundCtorRegistry class",
   "type": "module",
   "main": "index.js",
