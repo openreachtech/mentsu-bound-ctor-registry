@@ -42,7 +42,8 @@ instead of deriving a new one.
 
 ## Installation
 
-Requires Node.js 20.x (the version the CI builds against).
+Requires Node.js 24.24.0 or newer and npm 11.17.0 or newer, the floors `engines` declares.
+The CI builds against the current LTS.
 
 Install it with npm:
 
