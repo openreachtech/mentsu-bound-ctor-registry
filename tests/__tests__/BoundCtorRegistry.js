@@ -961,6 +961,136 @@ describe('BoundCtorRegistry', () => {
             .toHaveBeenCalledWith(expected)
         })
       })
+
+      describe('with primitive bindings', () => {
+        /**
+         * @param {{ Ctor: new () => * }} params
+         * @returns {new () => *}
+         */
+        const deriver = ({ Ctor }) => class extends Ctor {}
+
+        describe('should be memoized', () => {
+          const bindingCases = [
+            {
+              bindings: [
+                FirstBindingKey,
+                'zeta-0002',
+              ],
+            },
+            {
+              bindings: [
+                'zeta-0001',
+              ],
+            },
+            {
+              bindings: [
+                100004,
+                null,
+              ],
+            },
+          ]
+
+          test.each(bindingCases)('bindings: $bindings', ({ bindings }) => {
+            const envelope = {
+              bindings,
+              deriver,
+            }
+
+            const firstReceived = registry.ensureBoundCtor(envelope)
+            const secondReceived = registry.ensureBoundCtor(envelope)
+
+            expect(firstReceived)
+              .toBe(secondReceived) // same reference
+          })
+        })
+
+        describe('should be a different class by a different binding', () => {
+          const bindingCases = [
+            {
+              first: {
+                bindings: [
+                  FirstBindingKey,
+                  '1',
+                ],
+              },
+              second: {
+                bindings: [
+                  FirstBindingKey,
+                  1,
+                ],
+              },
+            },
+            {
+              first: {
+                bindings: [
+                  FirstBindingKey,
+                  'eta-0003',
+                ],
+              },
+              second: {
+                bindings: [
+                  SecondBindingKey,
+                  'eta-0003',
+                ],
+              },
+            },
+            {
+              first: {
+                bindings: [
+                  'eta-0001',
+                ],
+              },
+              second: {
+                bindings: [
+                  'eta-0002',
+                ],
+              },
+            },
+            {
+              first: {
+                bindings: [
+                  1,
+                ],
+              },
+              second: {
+                bindings: [
+                  '1',
+                ],
+              },
+            },
+            {
+              first: {
+                bindings: [
+                  null,
+                ],
+              },
+              second: {
+                bindings: [
+                  'null',
+                ],
+              },
+            },
+          ]
+
+          test.each(bindingCases)('first: $first.bindings, second: $second.bindings', ({ first, second }) => {
+            const firstEnvelope = {
+              bindings: first.bindings,
+              deriver,
+            }
+            const secondEnvelope = {
+              bindings: second.bindings,
+              deriver,
+            }
+
+            const firstReceived = registry.ensureBoundCtor(firstEnvelope)
+            const secondReceived = registry.ensureBoundCtor(secondEnvelope)
+
+            expect(firstReceived)
+              .not
+              .toBe(secondReceived)
+          })
+        })
+      })
     })
   })
 })
