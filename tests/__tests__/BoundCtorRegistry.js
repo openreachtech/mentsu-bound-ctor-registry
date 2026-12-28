@@ -1,5 +1,7 @@
 import BoundCtorRegistry from '../../lib/BoundCtorRegistry.js'
 
+import BindingKeyNormalizer from '../../lib/tools/BindingKeyNormalizer.js'
+
 const AlphaOrigin = class {
   /**
    * get: bound document ctor.
@@ -38,6 +40,19 @@ describe('BoundCtorRegistry', () => {
 
       expect(received)
         .toBeInstanceOf(WeakMap)
+    })
+  })
+})
+
+describe('BoundCtorRegistry', () => {
+  describe('.bindingKeyNormalizer', () => {
+    describe('should be an instance of BindingKeyNormalizer', () => {
+      test('when called as is', () => {
+        const received = BoundCtorRegistry.bindingKeyNormalizer
+
+        expect(received)
+          .toBeInstanceOf(BindingKeyNormalizer)
+      })
     })
   })
 })
@@ -207,6 +222,49 @@ describe('BoundCtorRegistry', () => {
 
         expect(firstReceived)
           .toBe(secondReceived) // same reference
+      })
+    })
+  })
+})
+
+describe('BoundCtorRegistry', () => {
+  describe('.invokeNormalizeKey()', () => {
+    describe('should delegate to #normalizeKey() of .bindingKeyNormalizer', () => {
+      const alphaKey = { id: Symbol('key-100001') }
+      const betaKey = { id: Symbol('key-100002') }
+
+      const cases = [
+        {
+          override: {
+            key: alphaKey,
+          },
+          tally: {
+            binding: 'theta-0001',
+          },
+          expected: alphaKey,
+        },
+        {
+          override: {
+            key: betaKey,
+          },
+          tally: {
+            binding: 100003,
+          },
+          expected: betaKey,
+        },
+      ]
+
+      test.each(cases)('binding: $tally.binding', ({ override, tally, expected }) => {
+        const normalizeKeySpy = jest.spyOn(BoundCtorRegistry.bindingKeyNormalizer, 'normalizeKey')
+          .mockReturnValue(override.key)
+
+        const received = BoundCtorRegistry.invokeNormalizeKey(tally)
+
+        expect(received)
+          .toBe(expected) // same reference
+
+        expect(normalizeKeySpy)
+          .toHaveBeenCalledWith(tally)
       })
     })
   })
