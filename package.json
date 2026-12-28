@@ -5,7 +5,9 @@
   "type": "module",
   "main": "index.js",
   "files": [
-    "lib/"
+    "lib/",
+    "types/",
+    "!types/env/**"
   ],
   "scripts": {
     "audit:actions": "node node_modules/@openreachtech/mentsu-github-actions-inspector/scripts/audit-action-version.js",
