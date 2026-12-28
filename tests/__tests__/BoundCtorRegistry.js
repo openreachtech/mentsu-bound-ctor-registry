@@ -228,6 +228,49 @@ describe('BoundCtorRegistry', () => {
 })
 
 describe('BoundCtorRegistry', () => {
+  describe('.invokeNormalizeKey()', () => {
+    describe('should delegate to #normalizeKey() of .bindingKeyNormalizer', () => {
+      const alphaKey = { id: Symbol('key-100001') }
+      const betaKey = { id: Symbol('key-100002') }
+
+      const cases = [
+        {
+          override: {
+            key: alphaKey,
+          },
+          tally: {
+            binding: 'theta-0001',
+          },
+          expected: alphaKey,
+        },
+        {
+          override: {
+            key: betaKey,
+          },
+          tally: {
+            binding: 100003,
+          },
+          expected: betaKey,
+        },
+      ]
+
+      test.each(cases)('binding: $tally.binding', ({ override, tally, expected }) => {
+        const normalizeKeySpy = jest.spyOn(BoundCtorRegistry.bindingKeyNormalizer, 'normalizeKey')
+          .mockReturnValue(override.key)
+
+        const received = BoundCtorRegistry.invokeNormalizeKey(tally)
+
+        expect(received)
+          .toBe(expected) // same reference
+
+        expect(normalizeKeySpy)
+          .toHaveBeenCalledWith(tally)
+      })
+    })
+  })
+})
+
+describe('BoundCtorRegistry', () => {
   describe('.ensureCtorPool()', () => {
     const alphaWeakMapKey = new WeakMap()
     const betaWeakMapKey = new WeakMap()
