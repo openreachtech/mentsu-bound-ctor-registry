@@ -4,6 +4,7 @@
   "description": "BoundCtorRegistry class",
   "type": "module",
   "main": "index.js",
+  "types": "./types/index.d.ts",
   "files": [
     "lib/",
     "types/",
