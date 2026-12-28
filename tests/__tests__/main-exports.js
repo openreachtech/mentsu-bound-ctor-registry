@@ -1,10 +1,12 @@
 import { default as BoundCtorRegistryCtor } from '../../lib/BoundCtorRegistry.js'
 
 import { default as PrimitiveSurrogateCtor } from '../../lib/tools/PrimitiveSurrogate.js'
+import { default as PrimitiveSurrogatePoolCtor } from '../../lib/tools/PrimitiveSurrogatePool.js'
 
 import {
   BoundCtorRegistry,
   PrimitiveSurrogate,
+  PrimitiveSurrogatePool,
 } from '../../index.js'
 
 describe('main exports', () => {
@@ -21,6 +23,19 @@ describe('main exports', () => {
         test('when imported', () => {
           expect(PrimitiveSurrogate)
             .toBe(PrimitiveSurrogateCtor) // same reference
+        })
+      })
+    })
+  })
+})
+
+describe('main exports', () => {
+  describe('named export', () => {
+    describe('as PrimitiveSurrogatePool', () => {
+      describe('should be PrimitiveSurrogatePool', () => {
+        test('when imported', () => {
+          expect(PrimitiveSurrogatePool)
+            .toBe(PrimitiveSurrogatePoolCtor) // same reference
         })
       })
     })
