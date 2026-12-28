@@ -381,12 +381,19 @@ describe('BoundCtorRegistry', () => {
             Ctor: input.BaseCtor,
           }
 
-          const deriverSpy = jest.fn(({ Ctor }) => class extends Ctor {})
-
-          const DerivedCtor = registry.ensureBoundCtor({
+          const envelope = {
             bindings,
-            deriver: deriverSpy,
-          })
+
+            /**
+             * @param {{ Ctor: new () => * }} params
+             * @returns {new () => *}
+             */
+            deriver: ({ Ctor }) => class extends Ctor {},
+          }
+
+          const deriverSpy = jest.spyOn(envelope, 'deriver')
+
+          const DerivedCtor = registry.ensureBoundCtor(envelope)
 
           const received = DerivedCtor.prototype
 
@@ -436,11 +443,17 @@ describe('BoundCtorRegistry', () => {
           Ctor: input.BaseCtor,
         }
 
-        const deriverSpy = jest.fn(({ Ctor }) => class extends Ctor {})
+        const envelope = {
+          /**
+           * @param {{ Ctor: new () => * }} params
+           * @returns {new () => *}
+           */
+          deriver: ({ Ctor }) => class extends Ctor {},
+        }
 
-        registry.declareBoundCtor({
-          deriver: deriverSpy,
-        })
+        const deriverSpy = jest.spyOn(envelope, 'deriver')
+
+        registry.declareBoundCtor(envelope)
 
         expect(deriverSpy)
           .toHaveBeenCalledWith(expected)
