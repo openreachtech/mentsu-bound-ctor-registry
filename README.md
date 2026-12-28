@@ -5,7 +5,7 @@ keyed by a composite of *bindings* and a *base constructor*.
 
 For the same combination of bindings and base constructor it always returns the
 **identical class reference**, so a derived class is declared only once and then reused.
-The cache is built entirely on `WeakMap`, so entries are garbage-collected together with
+The cache is built on `WeakMap`, so entries are garbage-collected together with
 the objects used as keys.
 
 - [Japanese README (日本語)](./README.ja.md)
@@ -17,6 +17,7 @@ the objects used as keys.
 - [Usage](#usage)
 - [API](#api)
 - [How memoization works](#how-memoization-works)
+- [Primitive values as bindings](#primitive-values-as-bindings)
 - [Contribution](#contribution)
 - [License](#license)
 - [Developer](#developer)
@@ -31,8 +32,8 @@ back whenever the same inputs are given again.
 `BoundCtorRegistry` solves this by memoizing the result of a **deriver** function against
 two things:
 
-1. **`bindings`** — an ordered array of `WeakKey` values (objects / functions / classes)
-   that identifies the derivation. The same sequence of bindings always resolves to the
+1. **`bindings`** — an ordered array of values (objects / functions / classes, or primitive
+   values such as strings, numbers and `null`) that identifies the derivation. The same sequence of bindings always resolves to the
    same internal key.
 2. **`BaseCtor`** — the base constructor the registry was created for.
 
@@ -41,7 +42,14 @@ instead of deriving a new one.
 
 ## Installation
 
-Requires Node.js 20.x (the version the CI builds against).
+The lowest versions required are the ones `engines:` declares.
+
+| Tool | Lowest version |
+| :-- | :-- |
+| Node.js | 24.24.0 |
+| npm | 11.17.0 |
+
+The CI builds against the current LTS.
 
 Install it with npm:
 
@@ -91,7 +99,7 @@ caching it on the first call and returning the cached reference afterwards.
 
 | Parameter  | Type                  | Description                                                                                     |
 | ---------- | --------------------- | ----------------------------------------------------------------------------------------------- |
-| `bindings` | `Array<WeakKey>`      | Ordered keys that identify the derivation. Each element must be usable as a `WeakMap` key.       |
+| `bindings` | `Array<*>`            | Ordered keys that identify the derivation. Each element is an object, function, class or primitive value. |
 | `deriver`  | `({ Ctor }) => new (...args: Array<*>) => *` | Called only on a cache miss. Receives `{ Ctor: BaseCtor }` and must return a derived class.      |
 
 Returns the bound constructor (a subclass of `BaseCtor`).
@@ -107,11 +115,22 @@ A bound class is cached against the combination of its `bindings` and the `BaseC
    inputs returns the stored class.
 
 The cache is built on `WeakMap`, so cached derived classes do not keep their key objects
-alive: once the bindings or the base constructor are no longer referenced elsewhere, the
-corresponding cache entries become eligible for garbage collection.
+alive: once an object used as a key is no longer referenced elsewhere, the corresponding
+cache entries become eligible for garbage collection.
 
-> **Note:** every element of `bindings`, and the `BaseCtor`, must be a valid `WeakMap`
-> key (an object, function, or class). Primitive values cannot be used as bindings.
+> **Note:** the `BaseCtor` must be a valid `WeakMap` key (an object, function, or class).
+
+## Primitive values as bindings
+
+A binding may be a primitive value. Primitive values are told apart by SameValueZero, so `1`
+and `'1'` are different bindings.
+
+A primitive value is never released. An entry whose bindings are all primitive values stays
+as long as its base constructor.
+
+> **Warning:** Bind no primitive value other than one treated as a constant. Binding
+> primitive values generated at run time keeps adding what is never released, until the
+> process suddenly runs out of memory.
 
 ## Contribution
 

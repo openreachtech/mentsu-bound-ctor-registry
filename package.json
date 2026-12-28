@@ -1,13 +1,18 @@
 {
   "name": "@openreachtech/mentsu-bound-ctor-registry",
-  "version": "1.0.4",
+  "version": "1.1.0",
   "description": "BoundCtorRegistry class",
   "type": "module",
   "main": "index.js",
+  "types": "./types/index.d.ts",
   "files": [
-    "lib/"
+    "lib/",
+    "types/",
+    "!types/env/**"
   ],
   "scripts": {
+    "audit:actions": "node node_modules/@openreachtech/mentsu-github-actions-inspector/scripts/audit-action-version.js",
+    "audit:npm": "node node_modules/@openreachtech/mentsu-npm-audit-gate/scripts/npm-audit-gate.js scripts/stopgap-audit/IGNORED_ADVISORIES.js",
     "l": "npm run lint",
     "lint": "eslint .",
     "test": "export NODE_OPTIONS=\"$NODE_OPTIONS --experimental-vm-modules\"; export NODE_ENV=development; jest --maxWorkers=5"
@@ -22,20 +27,29 @@
     "url": "https://github.com/openreachtech/mentsu-bound-ctor-registry/issues"
   },
   "homepage": "https://github.com/openreachtech/mentsu-bound-ctor-registry#readme",
+  "engines": {
+    "node": ">=24.24.0",
+    "npm": ">=11.17.0"
+  },
   "dependencies": {
   },
   "devDependencies": {
     "@openreachtech/eslint-config": "^4.5.0",
     "@openreachtech/jest-constructor-spy": "^1.1.2",
+    "@openreachtech/mentsu-github-actions-inspector": "^0.2.0",
+    "@openreachtech/mentsu-npm-audit-gate": "^0.4.0",
     "@openreachtech/mentsu-rootpath": "^1.1.3",
-    "@openreachtech/renchan-env": "^1.0.6",
+    "@openreachtech/renchan-env": "^1.1.0",
     "@openreachtech/jest-deep-containing": "^1.0.2",
     "@types/jest": "^30.0.0",
     "eslint": "^9.39.5",
-    "jest": "^30.5.1"
+    "jest": "^30.5.2"
+  },
+  "overrides": {
+    "glob": "^14.0.6",
+    "minimatch@>=7": "^11.0.10"
   },
   "allowScripts": {
-    "@parcel/watcher": false,
-    "unrs-resolver@1.12.2": true
+    "@parcel/watcher": false
   }
 }
