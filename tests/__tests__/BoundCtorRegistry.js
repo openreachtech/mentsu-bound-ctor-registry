@@ -137,15 +137,399 @@ describe('BoundCtorRegistry', () => {
 
 describe('BoundCtorRegistry', () => {
   describe('.ensureBindingWeakMapKey()', () => {
-    describe('should be an instance of WeakMap', () => {
-      const objectSchemaTally = {
-        delta: ThirdBindingKey,
-        epsilon: FourthBindingKey,
-      }
+    const objectSchemaTally = {
+      delta: ThirdBindingKey,
+      epsilon: FourthBindingKey,
+    }
 
+    describe('should be an instance of WeakMap', () => {
+      describe('when object only', () => {
+        const cases = [
+          {
+            input: {
+              bindings: [
+                FirstBindingKey,
+                SecondBindingKey,
+                objectSchemaTally,
+              ],
+            },
+          },
+          {
+            input: {
+              bindings: [
+                SecondBindingKey,
+                objectSchemaTally,
+              ],
+            },
+          },
+          {
+            input: {
+              bindings: [
+                objectSchemaTally,
+              ],
+            },
+          },
+        ]
+
+        test.each(cases)('bindings[0]: $input.bindings.0', ({ input }) => {
+          const received = BoundCtorRegistry.ensureBindingWeakMapKey(input)
+
+          expect(received)
+            .toBeInstanceOf(WeakMap)
+        })
+      })
+
+      describe('when primitive only', () => {
+        const cases = [
+          {
+            input: {
+              bindings: [
+                'alpha-0001',
+                100001,
+                true,
+                null,
+              ],
+            },
+          },
+          {
+            input: {
+              bindings: [
+                100001,
+                true,
+                null,
+              ],
+            },
+          },
+          {
+            input: {
+              bindings: [
+                true,
+                null,
+              ],
+            },
+          },
+          {
+            input: {
+              bindings: [
+                null,
+              ],
+            },
+          },
+        ]
+
+        test.each(cases)('bindings[0]: $input.bindings.0', ({ input }) => {
+          const received = BoundCtorRegistry.ensureBindingWeakMapKey(input)
+
+          expect(received)
+            .toBeInstanceOf(WeakMap)
+        })
+      })
+
+      describe('when mixed', () => {
+        const cases = [
+          {
+            input: {
+              bindings: [
+                FirstBindingKey,
+                'beta-0001',
+                SecondBindingKey,
+                100002,
+              ],
+            },
+          },
+          {
+            input: {
+              bindings: [
+                'beta-0001',
+                SecondBindingKey,
+                100002,
+              ],
+            },
+          },
+          {
+            input: {
+              bindings: [
+                SecondBindingKey,
+                100002,
+              ],
+            },
+          },
+        ]
+
+        test.each(cases)('bindings[0]: $input.bindings.0', ({ input }) => {
+          const received = BoundCtorRegistry.ensureBindingWeakMapKey(input)
+
+          expect(received)
+            .toBeInstanceOf(WeakMap)
+        })
+      })
+
+      describe('when no bindings', () => {
+        test('bindings: []', () => {
+          const envelope = {
+            bindings: [],
+          }
+
+          const received = BoundCtorRegistry.ensureBindingWeakMapKey(envelope)
+
+          expect(received)
+            .toBeInstanceOf(WeakMap)
+        })
+      })
+    })
+
+    describe('should be the same reference', () => {
+      describe('when object only', () => {
+        const cases = [
+          {
+            input: {
+              bindings: [
+                FirstBindingKey,
+                SecondBindingKey,
+                objectSchemaTally,
+              ],
+            },
+          },
+          {
+            input: {
+              bindings: [
+                SecondBindingKey,
+                objectSchemaTally,
+              ],
+            },
+          },
+          {
+            input: {
+              bindings: [
+                objectSchemaTally,
+              ],
+            },
+          },
+        ]
+
+        test.each(cases)('bindings[0]: $input.bindings.0', ({ input }) => {
+          const firstReceived = BoundCtorRegistry.ensureBindingWeakMapKey(input)
+          const secondReceived = BoundCtorRegistry.ensureBindingWeakMapKey(input)
+
+          expect(firstReceived)
+            .toBe(secondReceived) // same reference
+        })
+      })
+
+      describe('when primitive only', () => {
+        const cases = [
+          {
+            input: {
+              bindings: [
+                'alpha-0001',
+                100001,
+                true,
+                null,
+              ],
+            },
+          },
+          {
+            input: {
+              bindings: [
+                100001,
+                true,
+                null,
+              ],
+            },
+          },
+          {
+            input: {
+              bindings: [
+                true,
+                null,
+              ],
+            },
+          },
+          {
+            input: {
+              bindings: [
+                null,
+              ],
+            },
+          },
+        ]
+
+        test.each(cases)('bindings[0]: $input.bindings.0', ({ input }) => {
+          const firstReceived = BoundCtorRegistry.ensureBindingWeakMapKey(input)
+          const secondReceived = BoundCtorRegistry.ensureBindingWeakMapKey(input)
+
+          expect(firstReceived)
+            .toBe(secondReceived) // same reference
+        })
+      })
+
+      describe('when mixed', () => {
+        const cases = [
+          {
+            input: {
+              bindings: [
+                FirstBindingKey,
+                'beta-0001',
+                SecondBindingKey,
+                100002,
+              ],
+            },
+          },
+          {
+            input: {
+              bindings: [
+                'beta-0001',
+                SecondBindingKey,
+                100002,
+              ],
+            },
+          },
+          {
+            input: {
+              bindings: [
+                SecondBindingKey,
+                100002,
+              ],
+            },
+          },
+        ]
+
+        test.each(cases)('bindings[0]: $input.bindings.0', ({ input }) => {
+          const firstReceived = BoundCtorRegistry.ensureBindingWeakMapKey(input)
+          const secondReceived = BoundCtorRegistry.ensureBindingWeakMapKey(input)
+
+          expect(firstReceived)
+            .toBe(secondReceived) // same reference
+        })
+      })
+
+      describe('when no bindings', () => {
+        test('bindings: []', () => {
+          const envelope = {
+            bindings: [],
+          }
+
+          const firstReceived = BoundCtorRegistry.ensureBindingWeakMapKey(envelope)
+          const secondReceived = BoundCtorRegistry.ensureBindingWeakMapKey(envelope)
+
+          expect(firstReceived)
+            .toBe(secondReceived) // same reference
+        })
+      })
+    })
+
+    describe('should call .invokeNormalizeKey()', () => {
+      describe('when calling 2 times', () => {
+        const cases = [
+          {
+            input: {
+              bindings: [
+                FirstBindingKey,
+                SecondBindingKey,
+              ],
+            },
+            expected: {
+              first: { binding: FirstBindingKey },
+              second: { binding: SecondBindingKey },
+            },
+          },
+          {
+            input: {
+              bindings: [
+                ThirdBindingKey,
+                'gamma-0001',
+              ],
+            },
+            expected: {
+              first: { binding: ThirdBindingKey },
+              second: { binding: 'gamma-0001' },
+            },
+          },
+          {
+            input: {
+              bindings: [
+                'gamma-0002',
+                100003,
+              ],
+            },
+            expected: {
+              first: { binding: 'gamma-0002' },
+              second: { binding: 100003 },
+            },
+          },
+        ]
+
+        test.each(cases)('bindings[0]: $input.bindings.0', ({ input, expected }) => {
+          const invokeNormalizeKeySpy = jest.spyOn(BoundCtorRegistry, 'invokeNormalizeKey')
+
+          BoundCtorRegistry.ensureBindingWeakMapKey(input)
+
+          expect(invokeNormalizeKeySpy)
+            .toHaveBeenNthCalledWith(1, expected.first)
+          expect(invokeNormalizeKeySpy)
+            .toHaveBeenNthCalledWith(2, expected.second)
+          expect(invokeNormalizeKeySpy)
+            .toHaveBeenCalledTimes(2)
+        })
+      })
+
+      describe('when calling 1 time', () => {
+        const cases = [
+          {
+            input: {
+              bindings: [
+                FourthBindingKey,
+              ],
+            },
+            expected: {
+              first: { binding: FourthBindingKey },
+            },
+          },
+          {
+            input: {
+              bindings: [
+                'gamma-0003',
+              ],
+            },
+            expected: {
+              first: { binding: 'gamma-0003' },
+            },
+          },
+        ]
+
+        test.each(cases)('bindings[0]: $input.bindings.0', ({ input, expected }) => {
+          const invokeNormalizeKeySpy = jest.spyOn(BoundCtorRegistry, 'invokeNormalizeKey')
+
+          BoundCtorRegistry.ensureBindingWeakMapKey(input)
+
+          expect(invokeNormalizeKeySpy)
+            .toHaveBeenNthCalledWith(1, expected.first)
+          expect(invokeNormalizeKeySpy)
+            .toHaveBeenCalledTimes(1)
+        })
+      })
+
+      describe('when calling 0 times', () => {
+        test('bindings: []', () => {
+          const invokeNormalizeKeySpy = jest.spyOn(BoundCtorRegistry, 'invokeNormalizeKey')
+          const envelope = {
+            bindings: [],
+          }
+
+          BoundCtorRegistry.ensureBindingWeakMapKey(envelope)
+
+          expect(invokeNormalizeKeySpy)
+            .not
+            .toHaveBeenCalled()
+        })
+      })
+    })
+
+    describe('should be a different reference', () => {
       /**
        * @type {Array<{
        *   input: Parameters<typeof BoundCtorRegistry['ensureBindingWeakMapKey']>[0]
+       *   differenceCases: Array<Parameters<typeof BoundCtorRegistry['ensureBindingWeakMapKey']>[0]>
        * }>}
        */
       const cases = [
@@ -153,75 +537,190 @@ describe('BoundCtorRegistry', () => {
           input: {
             bindings: [
               FirstBindingKey,
+              '1',
             ],
           },
+          differenceCases: [
+            {
+              bindings: [
+                FirstBindingKey,
+                1,
+              ],
+            },
+            {
+              bindings: [
+                SecondBindingKey,
+                '1',
+              ],
+            },
+            {
+              bindings: [
+                FirstBindingKey,
+              ],
+            },
+            {
+              bindings: [
+                FirstBindingKey,
+                '1',
+                SecondBindingKey,
+              ],
+            },
+            {
+              bindings: [
+                '1',
+                FirstBindingKey,
+              ],
+            },
+          ],
         },
         {
           input: {
             bindings: [
-              FirstBindingKey,
-              SecondBindingKey,
+              ThirdBindingKey,
             ],
           },
+          differenceCases: [
+            {
+              bindings: [
+                FourthBindingKey,
+              ],
+            },
+            {
+              bindings: [
+                ThirdBindingKey,
+                FourthBindingKey,
+              ],
+            },
+            {
+              bindings: [],
+            },
+          ],
         },
         {
           input: {
             bindings: [
-              FirstBindingKey,
-              SecondBindingKey,
-              objectSchemaTally,
+              '1',
             ],
           },
+          differenceCases: [
+            {
+              bindings: [
+                1,
+              ],
+            },
+            {
+              bindings: [
+                true,
+              ],
+            },
+            {
+              bindings: [
+                '1',
+                '1',
+              ],
+            },
+          ],
+        },
+        {
+          input: {
+            bindings: [
+              'delta-0001',
+              'delta-0002',
+            ],
+          },
+          differenceCases: [
+            {
+              bindings: [
+                'delta-0002',
+                'delta-0001',
+              ],
+            },
+            {
+              bindings: [
+                'delta-0001',
+              ],
+            },
+          ],
+        },
+        {
+          input: {
+            bindings: [
+              null,
+            ],
+          },
+          differenceCases: [
+            {
+              bindings: [
+                undefined,
+              ],
+            },
+            {
+              bindings: [
+                'null',
+              ],
+            },
+            {
+              bindings: [
+                null,
+                null,
+              ],
+            },
+            {
+              bindings: [],
+            },
+          ],
+        },
+        {
+          input: {
+            bindings: [
+              undefined,
+            ],
+          },
+          differenceCases: [
+            {
+              bindings: [
+                null,
+              ],
+            },
+            {
+              bindings: [
+                'undefined',
+              ],
+            },
+          ],
+        },
+        {
+          input: {
+            bindings: [],
+          },
+          differenceCases: [
+            {
+              bindings: [
+                FirstBindingKey,
+              ],
+            },
+            {
+              bindings: [
+                'alpha-0005',
+              ],
+            },
+          ],
         },
       ]
 
-      test.each(cases)('schema: $input.bindings.0.name', ({ input }) => {
-        const received = BoundCtorRegistry.ensureBindingWeakMapKey(input)
+      describe.each(cases)('bindings[0]: $input.bindings.0', ({ input, differenceCases }) => {
+        test.each(differenceCases)('bindings[0]: $bindings.0', ({ bindings }) => {
+          const envelope = {
+            bindings,
+          }
 
-        expect(received)
-          .toBeInstanceOf(WeakMap)
-      })
-    })
+          const firstReceived = BoundCtorRegistry.ensureBindingWeakMapKey(input)
+          const secondReceived = BoundCtorRegistry.ensureBindingWeakMapKey(envelope)
 
-    describe('should be the same reference by the same key', () => {
-      const objectSchemaTally = {
-        delta: ThirdBindingKey,
-        epsilon: FourthBindingKey,
-      }
-
-      const cases = [
-        {
-          input: {
-            bindings: [
-              FirstBindingKey,
-            ],
-          },
-        },
-        {
-          input: {
-            bindings: [
-              FirstBindingKey,
-              SecondBindingKey,
-            ],
-          },
-        },
-        {
-          input: {
-            bindings: [
-              FirstBindingKey,
-              SecondBindingKey,
-              objectSchemaTally,
-            ],
-          },
-        },
-      ]
-
-      test.each(cases)('schema: $input.bindings.0.name', ({ input }) => {
-        const firstReceived = BoundCtorRegistry.ensureBindingWeakMapKey(input)
-        const secondReceived = BoundCtorRegistry.ensureBindingWeakMapKey(input)
-
-        expect(firstReceived)
-          .toBe(secondReceived) // same reference
+          expect(firstReceived)
+            .not
+            .toBe(secondReceived)
+        })
       })
     })
   })
@@ -460,6 +959,136 @@ describe('BoundCtorRegistry', () => {
 
           expect(deriverSpy)
             .toHaveBeenCalledWith(expected)
+        })
+      })
+
+      describe('with primitive bindings', () => {
+        /**
+         * @param {{ Ctor: new () => * }} params
+         * @returns {new () => *}
+         */
+        const deriver = ({ Ctor }) => class extends Ctor {}
+
+        describe('should be memoized', () => {
+          const bindingCases = [
+            {
+              bindings: [
+                FirstBindingKey,
+                'zeta-0002',
+              ],
+            },
+            {
+              bindings: [
+                'zeta-0001',
+              ],
+            },
+            {
+              bindings: [
+                100004,
+                null,
+              ],
+            },
+          ]
+
+          test.each(bindingCases)('bindings: $bindings', ({ bindings }) => {
+            const envelope = {
+              bindings,
+              deriver,
+            }
+
+            const firstReceived = registry.ensureBoundCtor(envelope)
+            const secondReceived = registry.ensureBoundCtor(envelope)
+
+            expect(firstReceived)
+              .toBe(secondReceived) // same reference
+          })
+        })
+
+        describe('should be a different class by a different binding', () => {
+          const bindingCases = [
+            {
+              first: {
+                bindings: [
+                  FirstBindingKey,
+                  '1',
+                ],
+              },
+              second: {
+                bindings: [
+                  FirstBindingKey,
+                  1,
+                ],
+              },
+            },
+            {
+              first: {
+                bindings: [
+                  FirstBindingKey,
+                  'eta-0003',
+                ],
+              },
+              second: {
+                bindings: [
+                  SecondBindingKey,
+                  'eta-0003',
+                ],
+              },
+            },
+            {
+              first: {
+                bindings: [
+                  'eta-0001',
+                ],
+              },
+              second: {
+                bindings: [
+                  'eta-0002',
+                ],
+              },
+            },
+            {
+              first: {
+                bindings: [
+                  1,
+                ],
+              },
+              second: {
+                bindings: [
+                  '1',
+                ],
+              },
+            },
+            {
+              first: {
+                bindings: [
+                  null,
+                ],
+              },
+              second: {
+                bindings: [
+                  'null',
+                ],
+              },
+            },
+          ]
+
+          test.each(bindingCases)('first: $first.bindings, second: $second.bindings', ({ first, second }) => {
+            const firstEnvelope = {
+              bindings: first.bindings,
+              deriver,
+            }
+            const secondEnvelope = {
+              bindings: second.bindings,
+              deriver,
+            }
+
+            const firstReceived = registry.ensureBoundCtor(firstEnvelope)
+            const secondReceived = registry.ensureBoundCtor(secondEnvelope)
+
+            expect(firstReceived)
+              .not
+              .toBe(secondReceived)
+          })
         })
       })
     })
