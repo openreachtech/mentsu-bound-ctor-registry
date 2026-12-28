@@ -1,5 +1,7 @@
 import BoundCtorRegistry from '../../lib/BoundCtorRegistry.js'
 
+import BindingKeyNormalizer from '../../lib/tools/BindingKeyNormalizer.js'
+
 const AlphaOrigin = class {
   /**
    * get: bound document ctor.
@@ -38,6 +40,19 @@ describe('BoundCtorRegistry', () => {
 
       expect(received)
         .toBeInstanceOf(WeakMap)
+    })
+  })
+})
+
+describe('BoundCtorRegistry', () => {
+  describe('.bindingKeyNormalizer', () => {
+    describe('should be an instance of BindingKeyNormalizer', () => {
+      test('when called as is', () => {
+        const received = BoundCtorRegistry.bindingKeyNormalizer
+
+        expect(received)
+          .toBeInstanceOf(BindingKeyNormalizer)
+      })
     })
   })
 })
