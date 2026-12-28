@@ -42,7 +42,14 @@ instead of deriving a new one.
 
 ## Installation
 
-Requires Node.js 20.x (the version the CI builds against).
+The lowest versions required are the ones `engines:` declares.
+
+| Tool | Lowest version |
+| :-- | :-- |
+| Node.js | 24.24.0 |
+| npm | 11.17.0 |
+
+The CI builds against the current LTS.
 
 Install it with npm:
 
