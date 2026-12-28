@@ -4,8 +4,11 @@
   "description": "BoundCtorRegistry class",
   "type": "module",
   "main": "index.js",
+  "types": "./types/index.d.ts",
   "files": [
-    "lib/"
+    "lib/",
+    "types/",
+    "!types/env/**"
   ],
   "scripts": {
     "audit:actions": "node node_modules/@openreachtech/mentsu-github-actions-inspector/scripts/audit-action-version.js",
